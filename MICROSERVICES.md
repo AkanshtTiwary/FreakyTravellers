@@ -2,7 +2,11 @@
 
 ## Overview
 
-The TravelBudget application has been refactored from a monolithic architecture to a **microservices architecture** with the following services:
+This is an experimental architecture plan. Several handlers return static responses, including login, planning and payment verification. For the implemented Express API, follow the [root guide](README.md).
+
+For Compose, set a URL-safe local database username and generate independent values for MONGO_INITDB_ROOT_PASSWORD and JWT_SECRET with `openssl rand -hex 32`. Existing MongoDB volumes retain their old credentials. Rotate any previously used defaults on the database itself. Keep this stack separate from the main Express server because both use port 5000.
+
+## Intended service responsibilities
 
 ### Services
 
@@ -87,7 +91,7 @@ The TravelBudget application has been refactored from a monolithic architecture 
 1. **Copy the example environment files:**
 
 ```bash
-cp .env.docker .env
+cp -n .env.example .env
 # Edit .env with your credentials (email, payment gateway keys, etc.)
 ```
 
@@ -105,29 +109,29 @@ RAZORPAY_KEY_SECRET=your_secret
 **Start all services:**
 
 ```bash
-docker-compose up -d
+docker compose up -d
 ```
 
 **Stop all services:**
 
 ```bash
-docker-compose down
+docker compose down
 ```
 
 **View logs:**
 
 ```bash
 # All services
-docker-compose logs -f
+docker compose logs -f
 
 # Specific service
-docker-compose logs -f auth-service
+docker compose logs -f auth-service
 ```
 
 **Rebuild services after code changes:**
 
 ```bash
-docker-compose up -d --build
+docker compose up -d --build
 ```
 
 ### Service URLs
@@ -250,15 +254,15 @@ To scale individual services:
 
 ```bash
 # Start multiple instances of a service
-docker-compose up -d --scale travel-service=3
+docker compose up -d --scale travel-service=3
 ```
 
 ## Monitoring
 
-Use `docker-compose ps` to check service status:
+Use `docker compose ps` to check service status:
 
 ```bash
-docker-compose ps
+docker compose ps
 ```
 
 ## Deployment
@@ -285,14 +289,14 @@ docker network inspect travelbudget-network
 
 Check MongoDB logs:
 ```bash
-docker-compose logs mongodb
+docker compose logs mongodb
 ```
 
 ### Service keeps restarting
 
 Check service logs:
 ```bash
-docker-compose logs auth-service
+docker compose logs auth-service
 ```
 
 ## Next Steps
