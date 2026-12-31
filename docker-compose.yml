@@ -5,11 +5,9 @@ services:
   mongodb:
     image: mongo:latest
     container_name: travelbudget-mongodb
-    ports:
-      - "27017:27017"
     environment:
-      MONGO_INITDB_ROOT_USERNAME: admin
-      MONGO_INITDB_ROOT_PASSWORD: password
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_INITDB_ROOT_USERNAME:?Set MONGO_INITDB_ROOT_USERNAME in .env}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD:?Set MONGO_INITDB_ROOT_PASSWORD in .env}
       MONGO_INITDB_DATABASE: travelbudget
     volumes:
       - mongodb_data:/data/db
@@ -70,8 +68,8 @@ services:
     environment:
       NODE_ENV: development
       PORT: 5001
-      MONGODB_URI: mongodb://admin:password@mongodb:27017/travelbudget?authSource=admin
-      JWT_SECRET: your_jwt_secret_key_change_in_production
+      MONGODB_URI: mongodb://${MONGO_INITDB_ROOT_USERNAME}:${MONGO_INITDB_ROOT_PASSWORD}@mongodb:27017/travelbudget?authSource=admin
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
       JWT_EXPIRE: 7d
       ALLOWED_ORIGINS: http://localhost:3000,http://localhost:3001
       SMTP_HOST: smtp.gmail.com
@@ -101,7 +99,7 @@ services:
     environment:
       NODE_ENV: development
       PORT: 5002
-      MONGODB_URI: mongodb://admin:password@mongodb:27017/travelbudget?authSource=admin
+      MONGODB_URI: mongodb://${MONGO_INITDB_ROOT_USERNAME}:${MONGO_INITDB_ROOT_PASSWORD}@mongodb:27017/travelbudget?authSource=admin
       ALLOWED_ORIGINS: http://localhost:3000,http://localhost:3001
     depends_on:
       mongodb:
@@ -126,7 +124,7 @@ services:
     environment:
       NODE_ENV: development
       PORT: 5003
-      MONGODB_URI: mongodb://admin:password@mongodb:27017/travelbudget?authSource=admin
+      MONGODB_URI: mongodb://${MONGO_INITDB_ROOT_USERNAME}:${MONGO_INITDB_ROOT_PASSWORD}@mongodb:27017/travelbudget?authSource=admin
       ALLOWED_ORIGINS: http://localhost:3000,http://localhost:3001
     depends_on:
       mongodb:
@@ -151,7 +149,7 @@ services:
     environment:
       NODE_ENV: development
       PORT: 5004
-      MONGODB_URI: mongodb://admin:password@mongodb:27017/travelbudget?authSource=admin
+      MONGODB_URI: mongodb://${MONGO_INITDB_ROOT_USERNAME}:${MONGO_INITDB_ROOT_PASSWORD}@mongodb:27017/travelbudget?authSource=admin
       ALLOWED_ORIGINS: http://localhost:3000,http://localhost:3001
       RAZORPAY_KEY_ID: ${RAZORPAY_KEY_ID}
       RAZORPAY_KEY_SECRET: ${RAZORPAY_KEY_SECRET}

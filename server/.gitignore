@@ -1,7 +1,5 @@
 # Dependencies
 node_modules/
-package-lock.json
-yarn.lock
 
 # Environment variables
 .env
@@ -33,7 +31,6 @@ coverage/
 # Build
 dist/
 build/
-README.MD
 
 # Elastic Beanstalk Files
 .elasticbeanstalk/*
