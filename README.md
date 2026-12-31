@@ -1,10 +1,12 @@
 # FreakyTravellers
 
+[Open the live trip planner](https://freaky-travellers.vercel.app/)
+
 Plan a trip around a budget. Enter an origin, destination and spending limit to request an itinerary or compare minimum fares. Signed-in users can save plans and view booking records.
 
 ![Trip search with cities, budget and travellers](docs/freaky-hero.jpg)
 
-[Feature screen](docs/freaky-features.png) · The hosted demo is paused.
+[Feature screen](docs/freaky-features.png)
 
 ## Architecture
 
