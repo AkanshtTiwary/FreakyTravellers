@@ -23,7 +23,7 @@ npm run dev
 ```
 
 ```sh
-cd client && npm install && cp -n .env.example .env.local
+cd client && npm ci && cp -n .env.example .env.local
 npm run dev
 ```
 
