@@ -56,7 +56,7 @@ export default function ForgotPasswordPage() {
                   Forgot Password?
                 </motion.h1>
                 <p className="text-dark-300">
-                  Enter your email and we'll send you a reset link.
+                  Enter your email and we&apos;ll send you a reset link.
                 </p>
               </div>
 

@@ -122,8 +122,8 @@ export default function TravelPlanResult({ planData, isMinimumFareMode = false }
       await savePlan(planId);
       setSaved(true);
       toast.success('Plan saved to your profile!');
-    } catch {
-      toast.error('Failed to save plan');
+    } catch (error) {
+      toast.error(error?.message || 'Failed to save plan');
     }
   };
 

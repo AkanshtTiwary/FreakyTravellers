@@ -32,7 +32,7 @@ export default function MyBookingsPage() {
       return;
     }
     fetchBookings();
-  }, [isAuthenticated]);
+  }, [isAuthenticated, router]);
 
   const fetchBookings = async () => {
     setIsLoading(true);

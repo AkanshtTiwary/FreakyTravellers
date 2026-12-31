@@ -32,17 +32,11 @@ export default function LoginPage() {
 
     try {
       const response = await authAPI.login(formData);
-      console.log('Login response:', response);
       
       if (response.success) {
-        console.log('Logging in user:', response.data.user);
-        console.log('Token:', response.data.token);
         login(response.data.user, response.data.token);
         toast.success('Login successful!');
-        
-        // Wait for state to persist before navigating
         setTimeout(() => {
-          console.log('Redirecting to home...');
           router.push('/');
         }, 100);
       }
@@ -57,15 +51,12 @@ export default function LoginPage() {
   const handleGoogleSuccess = async (credentialResponse) => {
     try {
       const response = await authAPI.googleAuth(credentialResponse.credential);
-      console.log('Google login response:', response);
       
       if (response.success) {
-        console.log('Logging in Google user:', response.data.user);
         login(response.data.user, response.data.token);
         toast.success('Google login successful!');
         
         setTimeout(() => {
-          console.log('Redirecting to home...');
           router.push('/');
         }, 100);
       }
@@ -211,7 +202,7 @@ export default function LoginPage() {
 
           {/* Sign Up Link */}
           <p className="mt-6 text-center text-dark-300">
-            Don't have an account?{' '}
+            Don&apos;t have an account?{' '}
             <Link href="/signup" className="text-accent-blue hover:text-accent-blue/80 font-semibold transition-colors">
               Sign up
             </Link>

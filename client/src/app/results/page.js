@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useState, Suspense } from 'react';
+import { useCallback, useEffect, useState, Suspense } from 'react';
+import Image from 'next/image';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { tripAPI } from '@/utils/api';
@@ -26,7 +27,10 @@ async function getPhoto(query) {
     );
     const data = await res.json();
     return data.results?.[0]?.urls?.regular || null;
-  } catch { return null; }
+  } catch (error) {
+    console.warn('Unable to load destination photo:', error);
+    return null;
+  }
 }
 
 function LoadingSpinner() {
@@ -60,6 +64,7 @@ function ResultsContent() {
   const [tripMeta, setTripMeta] = useState(null);
   const [heroPhoto, setHeroPhoto] = useState(null);
   const [isPaymentOpen, setIsPaymentOpen] = useState(false);
+  const [loadError, setLoadError] = useState(null);
 
   // Normalize tripMeta so source/destination are always plain strings
   // (getTripById returns raw Trip doc where source/destination are { city, country } objects)
@@ -73,15 +78,39 @@ function ResultsContent() {
     };
   };
 
+  const loadTrip = useCallback(async () => {
+    if (!tripId) {
+      setLoadError('No trip ID was provided');
+      return;
+    }
+    setIsLoading(true);
+    setLoadError(null);
+    try {
+      const response = await tripAPI.getTripById(tripId);
+      if (response.success) {
+        setOptimization(response.data.optimization || response.data.trip || response.data);
+        setTripMeta(normalizeMeta(response.data.trip || null));
+        setTripResult(response.data);
+      } else {
+        setLoadError(response.message || 'Failed to load trip details');
+      }
+    } catch (error) {
+      setLoadError(error?.message || 'Failed to load trip details');
+    } finally {
+      setIsLoading(false);
+    }
+  }, [tripId, setTripResult]);
+
   useEffect(() => {
     if (tripResult) {
-      // API returns: { tripId, optimization: {...}, trip: { source, destination, budget } }
       setOptimization(tripResult.optimization || tripResult);
       setTripMeta(normalizeMeta(tripResult.trip || null));
     } else if (tripId) {
       loadTrip();
+    } else {
+      setLoadError('No trip ID was provided');
     }
-  }, [tripId, tripResult]);
+  }, [tripId, tripResult, loadTrip]);
 
   useEffect(() => {
     if (tripMeta?.destination) {
@@ -89,25 +118,33 @@ function ResultsContent() {
     }
   }, [tripMeta]);
 
-  const loadTrip = async () => {
-    setIsLoading(true);
-    try {
-      const response = await tripAPI.getTripById(tripId);
-      if (response.success) {
-        setOptimization(response.data.optimization || response.data.trip || response.data);
-        setTripMeta(normalizeMeta(response.data.trip || null));
-        setTripResult(response.data);
-      }
-    } catch (error) {
-      toast.error('Failed to load trip details');
-      router.push('/');
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  if (isLoading || !optimization) {
+  if (isLoading) {
     return <LoadingSpinner />;
+  }
+
+  if (loadError || !optimization) {
+    return (
+      <div className="min-h-screen bg-gradient-dark">
+        <Navbar />
+        <div className="flex min-h-screen items-center justify-center px-4">
+          <div className="card-glass max-w-md text-center">
+            <AlertCircle className="mx-auto mb-4 h-10 w-10 text-accent-red" />
+            <h1 className="mb-2 text-xl font-bold text-white">Trip unavailable</h1>
+            <p className="mb-6 text-dark-300">{loadError || 'Unable to display this trip.'}</p>
+            <div className="flex justify-center gap-3">
+              {tripId && (
+                <button type="button" onClick={loadTrip} className="btn-secondary">
+                  Retry
+                </button>
+              )}
+              <button type="button" onClick={() => router.push('/')} className="btn-primary">
+                Plan Another Trip
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
   }
 
   const {
@@ -142,7 +179,7 @@ function ResultsContent() {
           {heroPhoto && (
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}
               className="relative w-full h-64 rounded-2xl overflow-hidden mb-8 border border-dark-600">
-              <img src={heroPhoto} alt="destination" className="w-full h-full object-cover opacity-70" />
+              <Image src={heroPhoto} alt="destination" fill sizes="(max-width: 896px) 100vw, 896px" className="object-cover opacity-70" />
               <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent" />
               <p className="absolute bottom-3 left-4 text-dark-400 text-xs flex items-center gap-1">
                 <Camera className="w-3 h-3" /> Photo via Unsplash
@@ -471,7 +508,7 @@ function AttractionCard({ attraction, destination }) {
     <div className="bg-dark-800/50 backdrop-blur-xl border border-dark-600/50 rounded-xl overflow-hidden hover:border-dark-500 transition-all duration-300 hover:shadow-[0_0_20px_rgba(29,155,240,0.08)]">
       {photo && (
         <div className="w-full h-32 overflow-hidden">
-          <img src={photo} alt={attraction.name} className="w-full h-full object-cover opacity-80" />
+          <Image src={photo} alt={attraction.name} fill sizes="(max-width: 768px) 100vw, 400px" className="object-cover opacity-80" />
         </div>
       )}
       <div className="p-3">

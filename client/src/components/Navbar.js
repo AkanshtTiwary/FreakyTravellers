@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, memo } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter, usePathname } from 'next/navigation';
 import useAuthStore from '@/store/authStore';
@@ -56,16 +57,9 @@ function Navbar() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  useEffect(() => {
-    console.log('Navbar - Auth state:', { isAuthenticated, user });
-  }, [isAuthenticated, user]);
-
   const handleLogout = () => {
     logout();
-    setTimeout(() => {
-      router.push('/login');
-      window.location.href = '/login';
-    }, 300);
+    router.push('/login');
   };
 
   return (
@@ -113,9 +107,11 @@ function Navbar() {
                   }`}
                 >
                   {user?.picture ? (
-                    <img
+                    <Image
                       src={user.picture}
                       alt={user.name}
+                      width={28}
+                      height={28}
                       className="w-7 h-7 rounded-full object-cover ring-2 ring-white/20"
                     />
                   ) : (
@@ -178,9 +174,11 @@ function Navbar() {
                   <div className="pt-4 border-t border-white/10">
                     <div className="flex items-center space-x-3 mb-4 px-4">
                       {user?.picture ? (
-                        <img
+                        <Image
                           src={user.picture}
                           alt={user.name}
+                          width={48}
+                          height={48}
                           className="w-12 h-12 rounded-full object-cover ring-2 ring-white/20"
                         />
                       ) : (

@@ -18,6 +18,7 @@ const {
   forgotPassword,
   resetPassword,
   googleAuth,
+  deleteAccount,
 } = require('../controllers/authController');
 
 const {
@@ -59,6 +60,7 @@ router.post('/reset-password', authLimiter, sanitizeInput, resetPassword);
 router.get('/me', protect, getMe);
 router.put('/profile', protect, sanitizeInput, updateProfile);
 router.put('/change-password', protect, sanitizeInput, changePassword);
+router.delete('/account', protect, deleteAccount);
 
 // Logout
 router.post('/logout', protect, logout);

@@ -144,7 +144,9 @@ export default function PaymentModal({ isOpen, onClose, tripId, amount, tripMeta
             orderId: response.error.metadata?.order_id || orderId,
             error: response.error.description,
           });
-        } catch (e) { /* ignore */ }
+        } catch (e) {
+          console.error('Failed to report payment failure:', e);
+        }
         setStep('failed');
         toast.error('Payment failed: ' + (response.error.description || 'Unknown error'));
       });

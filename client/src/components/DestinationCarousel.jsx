@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback, useRef } from 'react';
+import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import { MapPin, ChevronLeft, ChevronRight, Sparkles, Search, Loader2, Users, DollarSign, Calendar, ArrowRight } from 'lucide-react';
@@ -302,9 +303,12 @@ export default function DestinationCarousel() {
           transition={{ duration: 1.1, ease: [0.25, 0.46, 0.45, 0.94] }}
           className="absolute inset-0 z-0"
         >
-          <img
+          <Image
             src={current.image}
             alt={current.name}
+            fill
+            priority
+            sizes="100vw"
             className="w-full h-full object-cover"
           />
         </motion.div>
@@ -532,6 +536,8 @@ export default function DestinationCarousel() {
             {/* Prev */}
             <button
               onClick={prev}
+              type="button"
+              aria-label="Show previous destination"
               className="w-8 h-8 rounded-full bg-black/40 backdrop-blur-sm border border-white/20 text-white flex items-center justify-center hover:bg-white/20 transition-all"
             >
               <ChevronLeft className="w-4 h-4" />
@@ -546,6 +552,8 @@ export default function DestinationCarousel() {
                   <button
                     key={destIdx}
                     onClick={() => { setActiveIndex(destIdx); startTimer(); }}
+                    type="button"
+                    aria-label={`Show ${dest.name}`}
                     className="relative overflow-hidden transition-all duration-300 flex-shrink-0"
                     style={{
                       width: isActive ? '56px' : '40px',
@@ -556,9 +564,11 @@ export default function DestinationCarousel() {
                       opacity: Math.abs(i - Math.floor(THUMB_WINDOW / 2)) === 3 ? 0.4 : 1,
                     }}
                   >
-                    <img
+                    <Image
                       src={dest.image.replace('w=1600', 'w=120')}
                       alt={dest.name}
+                      fill
+                      sizes="56px"
                       className="w-full h-full object-cover"
                     />
                     {!isActive && (
@@ -572,6 +582,8 @@ export default function DestinationCarousel() {
             {/* Next */}
             <button
               onClick={next}
+              type="button"
+              aria-label="Show next destination"
               className="w-8 h-8 rounded-full bg-black/40 backdrop-blur-sm border border-white/20 text-white flex items-center justify-center hover:bg-white/20 transition-all"
             >
               <ChevronRight className="w-4 h-4" />

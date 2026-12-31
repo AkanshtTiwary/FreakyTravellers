@@ -45,10 +45,8 @@ export default function OTPLoginPage() {
 
     try {
       const response = await authAPI.loginWithOTP({ email, otp });
-      console.log('OTP login response:', response);
       
       if (response.success) {
-        console.log('Logging in user:', response.data.user);
         login(response.data.user, response.data.token);
         toast.success('Login successful!');
         
@@ -144,7 +142,7 @@ export default function OTPLoginPage() {
                     required
                   />
                   <p className="text-xs text-dark-400 mt-1">
-                    We'll send a 6-digit OTP to your email
+                    We&apos;ll send a 6-digit OTP to your email
                   </p>
                 </div>
 
@@ -272,7 +270,7 @@ export default function OTPLoginPage() {
 
           {/* Sign Up Link */}
           <p className="mt-6 text-center text-dark-300">
-            Don't have an account?{' '}
+            Don&apos;t have an account?{' '}
             <Link href="/signup" className="text-accent-blue hover:text-accent-blue/80 font-semibold transition-colors">
               Sign up
             </Link>

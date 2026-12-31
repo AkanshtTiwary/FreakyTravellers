@@ -10,7 +10,6 @@ import { motion, AnimatePresence } from 'framer-motion';
 import Navbar from '@/components/Navbar';
 import TravelPlannerForm  from '@/components/travel/TravelPlannerForm';
 import TravelPlanResult   from '@/components/travel/TravelPlanResult';
-import MinimumFarePanel   from '@/components/travel/MinimumFarePanel';
 import useTravelPlanStore from '@/store/travelPlanStore';
 
 export default function TravelPlannerPage() {

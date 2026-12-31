@@ -113,6 +113,19 @@ app.use(
 );
 
 app.use(
+  '/api/trips',
+  createProxyMiddleware({
+    target: services.travel,
+    changeOrigin: true,
+    pathRewrite: { '^/api/trips': '/api/travel' },
+    onError: (err, req, res) => {
+      console.error('Travel Service Error:', err);
+      res.status(503).json({ success: false, message: 'Travel Service unavailable' });
+    },
+  })
+);
+
+app.use(
   '/api/plans',
   createProxyMiddleware({
     target: services.travel,

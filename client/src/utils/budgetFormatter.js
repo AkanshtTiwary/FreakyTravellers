@@ -24,7 +24,8 @@ export function formatCurrency(amount, currency = 'USD', { compact = false, deci
       maximumFractionDigits: decimals,
       minimumFractionDigits: decimals,
     }).format(amount);
-  } catch {
+  } catch (error) {
+    console.warn('Currency formatting fallback:', error);
     // Fallback for unknown currencies
     return `${currency} ${Number(amount).toFixed(decimals)}`;
   }

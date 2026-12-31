@@ -6,7 +6,15 @@ const nextConfig = {
     RAZORPAY_KEY_ID: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
   },
   images: {
-    domains: ['localhost'],
+    domains: [
+      'localhost',
+      'images.unsplash.com',
+      'lh3.googleusercontent.com',
+      'api.unsplash.com',
+      'commons.wikimedia.org',
+      'images.pexels.com',
+      'cdn.pixabay.com',
+    ],
   },
 }
 

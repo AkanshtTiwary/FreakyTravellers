@@ -60,6 +60,8 @@ app.get('/health', (req, res) => {
 // Import travel routes
 app.use('/api/travel', require('./routes/travelRoutes'));
 app.use('/api/plans', require('./routes/travelPlanRoutes'));
+app.use('/api/trips', require('./routes/travelRoutes'));
+app.use('/api/travel', require('./routes/travelPlanRoutes'));
 
 // ==================== ERROR HANDLING ====================
 app.use((req, res) => {

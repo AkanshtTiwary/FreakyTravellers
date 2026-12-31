@@ -68,8 +68,6 @@ function SearchForm() {
         }
       }
     } catch (error) {
-      console.error('Optimization error:', error);
-      
       // Error object now contains the full response data from API
       const errorMessage = error?.message || 'Failed to optimize trip. Please try again.';
       const errorType = error?.type;
@@ -261,7 +259,7 @@ function SearchForm() {
                 How it works
               </p>
               <p className="text-sm text-dark-400 leading-relaxed">
-                We'll find the cheapest transport and spread your budget across your chosen duration: 
+                We&apos;ll find the cheapest transport and spread your budget across your chosen duration:
                 <span className="text-accent-green font-medium"> 40% for hotels</span>, 
                 <span className="text-accent-yellow font-medium"> 30% for food</span>, 
                 <span className="text-accent-blue font-medium"> 20% for local transport</span>, and 

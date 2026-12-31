@@ -35,15 +35,12 @@ export default function SignupPage() {
   const handleGoogleSuccess = async (credentialResponse) => {
     try {
       const response = await authAPI.googleAuth(credentialResponse.credential);
-      console.log('Google signup response:', response);
       
       if (response.success) {
-        console.log('Logging in Google user:', response.data.user);
         login(response.data.user, response.data.token);
         toast.success('Google signup successful!');
         
         setTimeout(() => {
-          console.log('Redirecting to home...');
           router.push('/');
         }, 100);
       }
@@ -105,17 +102,12 @@ export default function SignupPage() {
         email: formData.email,
         otp,
       });
-      console.log('OTP verification response:', response);
-      
       if (response.success) {
         toast.success('Email verified successfully!');
-        console.log('Logging in user after OTP:', response.data.user);
-        console.log('Token:', response.data.token);
         // Login user with the token from verification response
         login(response.data.user, response.data.token);
         
         setTimeout(() => {
-          console.log('Redirecting to home...');
           router.push('/');
         }, 100);
       }
@@ -151,7 +143,7 @@ export default function SignupPage() {
               </div>
               <h1 className="text-2xl font-bold mb-2">Verify Your Email</h1>
               <p className="text-gray-600">
-                We've sent a 6-digit OTP to<br />
+                We&apos;ve sent a 6-digit OTP to<br />
                 <strong>{formData.email}</strong>
               </p>
             </div>

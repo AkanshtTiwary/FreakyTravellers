@@ -54,8 +54,8 @@ export default function TravelPlannerForm({ onPlanGenerated }) {
       const data = await generatePlan(buildPayload());
       toast.success('✈️ Travel plan generated!');
       onPlanGenerated?.(data);
-    } catch {
-      toast.error('Failed to generate plan. Please try again.');
+    } catch (error) {
+      toast.error(error?.message || 'Failed to generate plan. Please try again.');
     }
   };
 
@@ -65,8 +65,8 @@ export default function TravelPlannerForm({ onPlanGenerated }) {
       const data = await generateMinimumFare(buildPayload());
       toast.success('💸 Minimum fare plan ready!');
       onPlanGenerated?.(data, true);
-    } catch {
-      toast.error('Failed to get minimum fare. Please try again.');
+    } catch (error) {
+      toast.error(error?.message || 'Failed to get minimum fare. Please try again.');
     }
   };
 
@@ -82,7 +82,7 @@ export default function TravelPlannerForm({ onPlanGenerated }) {
       <div className="mb-6">
         <h2 className="text-2xl font-extrabold text-gray-900">Plan Your Trip</h2>
         <p className="text-sm text-gray-500 mt-1">
-          Any budget, any destination — we'll find a way to make it work.
+          Any budget, any destination — we&apos;ll find a way to make it work.
         </p>
       </div>
 

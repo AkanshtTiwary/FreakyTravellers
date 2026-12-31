@@ -40,8 +40,29 @@ exports.createOrder = asyncHandler(async (req, res) => {
     });
   }
 
+  if (trip.user && trip.user.toString() !== req.user.id) {
+    return res.status(403).json({
+      success: false,
+      message: 'You are not authorized to book this trip',
+    });
+  }
+
   // Validate amount (should match trip budget or be reasonable)
-  const amountInPaise = Math.round(parseFloat(amount) * 100); // Convert to paise
+  const parsedAmount = parseFloat(amount);
+  if (!Number.isFinite(parsedAmount) || parsedAmount <= 0) {
+    return res.status(400).json({
+      success: false,
+      message: 'Amount must be a positive number',
+    });
+  }
+  if (parsedAmount > trip.totalBudget) {
+    return res.status(400).json({
+      success: false,
+      message: 'Amount cannot exceed the trip budget',
+    });
+  }
+
+  const amountInPaise = Math.round(parsedAmount * 100); // Convert to paise
 
   if (amountInPaise < 100) {
     // Minimum ₹1

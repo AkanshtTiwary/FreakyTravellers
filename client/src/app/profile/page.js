@@ -5,14 +5,22 @@ import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import useAuthStore from '@/store/authStore';
 import Navbar from '@/components/Navbar';
-import { User, Mail, Calendar, Shield, Camera, ChevronRight, MapPin, Edit2, Trash2 } from 'lucide-react';
+import { User, Mail, Calendar, Shield, Camera, ChevronRight, MapPin, Edit2, Trash2, Lock, Loader2 } from 'lucide-react';
 import { toast } from 'react-hot-toast';
-import authAPI from '@/utils/api';
+import { authAPI, tripAPI, getErrorMessage } from '@/utils/api';
 
 export default function ProfilePage() {
   const router = useRouter();
-  const { user, isAuthenticated, token } = useAuthStore();
+  const { user, isAuthenticated, updateUser, logout } = useAuthStore();
   const [isEditing, setIsEditing] = useState(false);
+  const [showChangePassword, setShowChangePassword] = useState(false);
+  const [passwordForm, setPasswordForm] = useState({
+    currentPassword: '',
+    newPassword: '',
+  });
+  const [isChangingPassword, setIsChangingPassword] = useState(false);
+  const [myTrips, setMyTrips] = useState([]);
+  const [isTripsLoading, setIsTripsLoading] = useState(true);
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -26,6 +34,16 @@ export default function ProfilePage() {
         name: user.name || '',
         email: user.email || '',
       });
+      tripAPI.getMyTrips({ page: 1, limit: 5 })
+        .then((response) => {
+          if (response.success) {
+            setMyTrips(response.data?.trips || []);
+          }
+        })
+        .catch(() => {
+          setMyTrips([]);
+        })
+        .finally(() => setIsTripsLoading(false));
     }
   }, [isAuthenticated, user, router]);
 
@@ -40,11 +58,52 @@ export default function ProfilePage() {
   const handleUpdateProfile = async (e) => {
     e.preventDefault();
     try {
-      // TODO: Implement profile update API endpoint
+      const response = await authAPI.updateProfile({ name: formData.name.trim() });
+      if (!response.success) {
+        throw new Error(response.message || 'Failed to update profile');
+      }
+      updateUser(response.data.user);
       toast.success('Profile updated successfully!');
       setIsEditing(false);
     } catch (error) {
-      toast.error(error.response?.data?.message || 'Failed to update profile');
+      toast.error(getErrorMessage(error, 'Failed to update profile'));
+    }
+  };
+
+  const handleChangePassword = async (e) => {
+    e.preventDefault();
+    if (passwordForm.newPassword.length < 6) {
+      toast.error('New password must be at least 6 characters');
+      return;
+    }
+    setIsChangingPassword(true);
+    try {
+      const response = await authAPI.changePassword(passwordForm);
+      if (!response.success) {
+        throw new Error(response.message || 'Failed to change password');
+      }
+      toast.success('Password changed successfully');
+      setPasswordForm({ currentPassword: '', newPassword: '' });
+      setShowChangePassword(false);
+    } catch (error) {
+      toast.error(getErrorMessage(error, 'Failed to change password'));
+    } finally {
+      setIsChangingPassword(false);
+    }
+  };
+
+  const handleDeleteAccount = async () => {
+    if (!confirm('Delete your account? This action cannot be undone.')) return;
+    try {
+      const response = await authAPI.deleteAccount();
+      if (!response.success) {
+        throw new Error(response.message || 'Failed to delete account');
+      }
+      logout();
+      toast.success('Account deleted');
+      router.push('/');
+    } catch (error) {
+      toast.error(getErrorMessage(error, 'Failed to delete account'));
     }
   };
 
@@ -280,24 +339,74 @@ export default function ProfilePage() {
               
               <div className="space-y-4">
                 {user.authProvider !== 'google' && (
-                  <button className="w-full flex items-center justify-between px-4 py-3 bg-dark-800/50 rounded-lg hover:bg-dark-700/50 transition-all group">
+                  <button
+                    type="button"
+                    onClick={() => setShowChangePassword((value) => !value)}
+                    className="w-full flex items-center justify-between px-4 py-3 bg-dark-800/50 rounded-lg hover:bg-dark-700/50 transition-all group"
+                  >
                     <span className="text-dark-200">Change Password</span>
                     <ChevronRight className="w-5 h-5 text-dark-400 group-hover:translate-x-1 transition-transform" />
                   </button>
                 )}
 
-                <button className="w-full flex items-center justify-between px-4 py-3 bg-dark-800/50 rounded-lg hover:bg-dark-700/50 transition-all group">
+                {showChangePassword && (
+                  <form onSubmit={handleChangePassword} className="space-y-3 rounded-lg border border-dark-700 p-4">
+                    <label className="block">
+                      <span className="label text-dark-200">Current password</span>
+                      <input
+                        type="password"
+                        value={passwordForm.currentPassword}
+                        onChange={(e) => setPasswordForm((value) => ({ ...value, currentPassword: e.target.value }))}
+                        className="input-field"
+                        required
+                      />
+                    </label>
+                    <label className="block">
+                      <span className="label text-dark-200">New password</span>
+                      <input
+                        type="password"
+                        value={passwordForm.newPassword}
+                        onChange={(e) => setPasswordForm((value) => ({ ...value, newPassword: e.target.value }))}
+                        className="input-field"
+                        minLength="6"
+                        required
+                      />
+                    </label>
+                    <button
+                      type="submit"
+                      disabled={isChangingPassword}
+                      className="btn-primary w-full flex items-center justify-center gap-2"
+                    >
+                      {isChangingPassword && <Loader2 className="w-4 h-4 animate-spin" />}
+                      Update Password
+                    </button>
+                  </form>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => toast('Privacy controls are managed by your account permissions.', { icon: '🔒' })}
+                  className="w-full flex items-center justify-between px-4 py-3 bg-dark-800/50 rounded-lg hover:bg-dark-700/50 transition-all group"
+                >
                   <span className="text-dark-200">Privacy Settings</span>
                   <ChevronRight className="w-5 h-5 text-dark-400 group-hover:translate-x-1 transition-transform" />
                 </button>
 
-                <button className="w-full flex items-center justify-between px-4 py-3 bg-dark-800/50 rounded-lg hover:bg-dark-700/50 transition-all group">
-                  <span className="text-dark-200">Notification Preferences</span>
+                <button
+                  type="button"
+                  onClick={() => router.push('/my-bookings')}
+                  className="w-full flex items-center justify-between px-4 py-3 bg-dark-800/50 rounded-lg hover:bg-dark-700/50 transition-all group"
+                >
+                  <span className="text-dark-200">Notification and Booking History</span>
                   <ChevronRight className="w-5 h-5 text-dark-400 group-hover:translate-x-1 transition-transform" />
                 </button>
 
                 <div className="pt-4 border-t border-dark-700">
-                  <button className="w-full px-4 py-3 bg-accent-red/10 text-accent-red rounded-lg hover:bg-accent-red/20 transition-all group flex items-center justify-center space-x-2">
+                  <button
+                    type="button"
+                    onClick={handleDeleteAccount}
+                    className="w-full px-4 py-3 bg-accent-red/10 text-accent-red rounded-lg hover:bg-accent-red/20 transition-all group flex items-center justify-center space-x-2"
+                  >
                     <Trash2 className="w-4 h-4 group-hover:scale-110 transition-transform" />
                     <span>Delete Account</span>
                   </button>
@@ -306,7 +415,7 @@ export default function ProfilePage() {
             </motion.div>
           </div>
 
-          {/* My Trips Section - Placeholder */}
+          {/* My Trips Section */}
           <motion.div 
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -314,25 +423,47 @@ export default function ProfilePage() {
             className="card-glass p-6 mt-6"
           >
             <h2 className="text-xl font-bold text-dark-100 mb-4">My Trips</h2>
-            <div className="text-center py-12">
-              <motion.div 
-                initial={{ scale: 0 }}
-                animate={{ scale: 1 }}
-                transition={{ type: "spring", stiffness: 200, damping: 15, delay: 0.5 }}
-                className="inline-flex items-center justify-center w-16 h-16 bg-accent-blue/10 rounded-full mb-4"
-              >
-                <MapPin className="w-8 h-8 text-accent-blue" />
-              </motion.div>
-              <h3 className="text-lg font-medium text-dark-100 mb-2">No trips yet</h3>
-              <p className="text-dark-300 mb-4">Start planning your next adventure!</p>
-              <button
-                onClick={() => router.push('/')}
-                className="btn-primary inline-flex items-center space-x-2"
-              >
-                <MapPin className="w-4 h-4" />
-                <span>Plan a Trip</span>
-              </button>
-            </div>
+            {isTripsLoading ? (
+              <div className="flex justify-center py-12">
+                <Loader2 className="w-8 h-8 animate-spin text-accent-blue" />
+              </div>
+            ) : myTrips.length === 0 ? (
+              <div className="text-center py-12">
+                <motion.div
+                  initial={{ scale: 0 }}
+                  animate={{ scale: 1 }}
+                  transition={{ type: "spring", stiffness: 200, damping: 15, delay: 0.5 }}
+                  className="inline-flex items-center justify-center w-16 h-16 bg-accent-blue/10 rounded-full mb-4"
+                >
+                  <MapPin className="w-8 h-8 text-accent-blue" />
+                </motion.div>
+                <h3 className="text-lg font-medium text-dark-100 mb-2">No trips yet</h3>
+                <p className="text-dark-300 mb-4">Start planning your next adventure!</p>
+                <button
+                  onClick={() => router.push('/')}
+                  className="btn-primary inline-flex items-center space-x-2"
+                >
+                  <MapPin className="w-4 h-4" />
+                  <span>Plan a Trip</span>
+                </button>
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {myTrips.map((trip) => (
+                  <button
+                    type="button"
+                    key={trip._id}
+                    onClick={() => router.push(`/results?tripId=${trip._id}`)}
+                    className="w-full flex items-center justify-between px-4 py-3 bg-dark-800/50 rounded-lg hover:bg-dark-700/50 transition-all"
+                  >
+                    <span className="text-dark-100">
+                      {trip.source?.city || trip.source} → {trip.destination?.city || trip.destination}
+                    </span>
+                    <ChevronRight className="w-5 h-5 text-dark-400" />
+                  </button>
+                ))}
+              </div>
+            )}
           </motion.div>
         </motion.div>
       </div>
